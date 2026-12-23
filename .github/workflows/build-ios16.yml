@@ -20,12 +20,13 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Select newest Xcode
+      - name: Select Xcode 27.2
         run: |
           ls -d /Applications/Xcode*.app
-          LATEST=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
-          echo "Selecting $LATEST"
-          sudo xcode-select -s "$LATEST"
+          for APP in /Applications/Xcode_27.2.app /Applications/Xcode_27.1.app; do
+            if [ -d "$APP" ]; then sudo xcode-select -s "$APP"; break; fi
+          done
+          echo "Selected: $(xcode-select -p)"
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
