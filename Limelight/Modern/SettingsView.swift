@@ -133,8 +133,8 @@ struct SettingsView: View {
             }
         }
         .onAppear(perform: loadChoice)
-        .onChange(of: draft) { _, new in new.save() }
-        .onChange(of: choice) { _, new in applyChoice(new) }
+        .onChange(of: draft) { new in new.save() }
+        .onChange(of: choice) { new in applyChoice(new) }
     }
 
     // MARK: Sections
@@ -147,7 +147,7 @@ struct SettingsView: View {
                 ForEach(ResolutionChoice.presets, id: \.2) { preset in
                     Text("\(preset.2) (\(preset.0)×\(preset.1))")
                         .tag(ResolutionChoice.preset(preset.0, preset.1))
-                        .selectionDisabled(preset.0 == 3840 && !hevc)   // as before: 4K needs an HEVC decoder (A9 or later)
+                        .disabled(preset.0 == 3840 && !hevc)   // as before: 4K needs an HEVC decoder (A9 or later)
                 }
                 Text("Custom").tag(ResolutionChoice.custom)
             }
@@ -161,8 +161,8 @@ struct SettingsView: View {
                     TextField("Height", text: $customHeight)
                         .keyboardType(.numberPad)
                 }
-                .onChange(of: customWidth) { _, _ in applyCustom() }
-                .onChange(of: customHeight) { _, _ in applyCustom() }
+                .onChange(of: customWidth) { _ in applyCustom() }
+                .onChange(of: customHeight) { _ in applyCustom() }
             }
 
             Picker("Frame Rate", selection: $draft.framerate) {

@@ -36,7 +36,7 @@ Get the latest unsigned `.ipa` from **[Releases](../../releases/latest)**. Next 
    to the App Store Moonlight.
 3. **Pair it.** Open the app, pick your PC and enter the PIN it shows on the host.
 
-It needs iOS 26 or later. It's built for iPhone Duo and works on other iPhones too, where the
+This `ios16` branch needs iOS 16 or later (the upstream Duo release needs iOS 26). The SwiftUI shell was ported off the iOS 17 Observation framework and newer SwiftUI APIs; fold-aware layout and glass effects are unavailable on iOS 16 and simply stay off there. It's built for iPhone Duo and works on other iPhones too, where the
 Duo features simply stay off. iPad hasn't been tested.
 
 ## What's new
@@ -136,7 +136,7 @@ cp -R build/DerivedData/Build/Products/Release-iphoneos/Moonlight.app build/ipa/
 
 To run from Xcode on a device, set your own team and bundle ID under Signing & Capabilities.
 New sources go in `Limelight/Modern/`. `BuildScripts/duo_add_files.py` adds them to the
-Xcode project and applies the build settings (bundle ID, iOS 26 deployment target, Swift
+Xcode project and applies the build settings (bundle ID, iOS 16 deployment target, Swift
 `DEBUG` flag). It is safe to run more than once.
 
 ### Debug tools

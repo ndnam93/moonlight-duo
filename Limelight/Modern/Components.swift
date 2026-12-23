@@ -44,7 +44,7 @@ struct BusyHUD: View {
             .padding(.horizontal, 28)
             .padding(.vertical, 22)
             .frame(maxWidth: 320)
-            .glassEffect(.regular, in: .rect(cornerRadius: 24))
+            .background(.ultraThinMaterial, in: .rect(cornerRadius: 24))
         }
         .transition(.opacity)
         .accessibilityElement(children: .combine)
@@ -62,10 +62,9 @@ struct PairingView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 24) {
-                Image(systemName: "lock.open.laptopcomputer")
+                Image(systemName: "lock.open.fill")
                     .font(.system(size: 52, weight: .regular))
                     .foregroundStyle(.tint)
-                    .symbolEffect(.pulse)
                     .accessibilityHidden(true)
 
                 VStack(spacing: 8) {
@@ -191,5 +190,38 @@ struct FoldProbe: UIViewRepresentable {
             let hinge = rects.first { $0.height >= $0.width && $0.minX > 0 && $0.maxX < bounds.width }
             onChange?(hinge.map { $0.minX...$0.maxX })
         }
+    }
+}
+
+// MARK: - Empty state (ContentUnavailableView is iOS 17+)
+
+struct EmptyStateView<Action: View>: View {
+    let systemImage: String
+    let title: String
+    let message: String
+    @ViewBuilder var action: () -> Action
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.system(size: 44, weight: .light))
+                .foregroundStyle(.secondary)
+            Text(title)
+                .font(.title2.bold())
+            Text(message)
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            action()
+        }
+        .padding(28)
+        .frame(maxWidth: 440)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+extension EmptyStateView where Action == EmptyView {
+    init(systemImage: String, title: String, message: String) {
+        self.init(systemImage: systemImage, title: title, message: message) { EmptyView() }
     }
 }

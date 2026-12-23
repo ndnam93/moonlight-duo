@@ -110,7 +110,11 @@ static CGPoint side(CGRect s, int right, CGFloat dx, CGFloat y) { return CGPoint
 
         NSNumber *haptics = [NSUserDefaults.standardUserDefaults objectForKey:MLPadHapticsDefaultsKey];
         if (haptics == nil || haptics.boolValue) {
-            _touchFeedback = [UIImpactFeedbackGenerator feedbackGeneratorWithStyle:UIImpactFeedbackStyleLight forView:self];
+            if (@available(iOS 17.5, *)) {
+                _touchFeedback = [UIImpactFeedbackGenerator feedbackGeneratorWithStyle:UIImpactFeedbackStyleLight forView:self];
+            } else {
+                _touchFeedback = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
+            }
             [_touchFeedback prepare];
         }
         _owner = [NSMapTable strongToStrongObjectsMapTable]; _faceOf = [NSMapTable strongToStrongObjectsMapTable];

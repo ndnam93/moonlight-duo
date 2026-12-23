@@ -8,7 +8,7 @@
 //
 
 import UIKit
-import Observation
+import Combine
 
 enum HostStatus: Hashable {
     case connecting, online, offline
@@ -58,38 +58,37 @@ struct AppMenu {
 }
 
 @MainActor
-@Observable
-final class MoonlightModel: NSObject {
+final class MoonlightModel: NSObject, ObservableObject {
     // MARK: Published state
-    var hosts: [HostRow] = []
-    var selectedHostID: String?
-    var apps: [AppRow] = []
-    var showHiddenApps = false
-    var busyMessage: String?
-    var pairingPIN: String?
-    var pairingHostName = ""
-    var alert: AlertInfo?
-    var boxArt: [String: UIImage] = [:]
-    var showSettings = false
-    var showAddHost = false
-    var appActionTarget: AppRow?
-    var hostActionTarget: HostRow?
-    private(set) var demoMode = false
+    @Published var hosts: [HostRow] = []
+    @Published var selectedHostID: String?
+    @Published var apps: [AppRow] = []
+    @Published var showHiddenApps = false
+    @Published var busyMessage: String?
+    @Published var pairingPIN: String?
+    @Published var pairingHostName = ""
+    @Published var alert: AlertInfo?
+    @Published var boxArt: [String: UIImage] = [:]
+    @Published var showSettings = false
+    @Published var showAddHost = false
+    @Published var appActionTarget: AppRow?
+    @Published var hostActionTarget: HostRow?
+    @Published private(set) var demoMode = false
 
-    @ObservationIgnored weak var presenter: UIViewController?
+    weak var presenter: UIViewController?
 
     // MARK: Plumbing
-    @ObservationIgnored private var hostMap: [String: TemporaryHost] = [:]
-    @ObservationIgnored private var appMap: [String: TemporaryApp] = [:]
-    @ObservationIgnored private var discovery: DiscoveryManager?
-    @ObservationIgnored private var assets: AppAssetManager?
-    @ObservationIgnored private let opQueue = OperationQueue()
-    @ObservationIgnored private var clientCert: Data?
-    @ObservationIgnored private var pairingInProgress = false
-    @ObservationIgnored private var refreshTimer: Timer?
-    @ObservationIgnored private var requestedArt: Set<String> = []
-    @ObservationIgnored private(set) var isStreaming = false
-    @ObservationIgnored private var streamEndObserver: NSObjectProtocol?
+    private var hostMap: [String: TemporaryHost] = [:]
+    private var appMap: [String: TemporaryApp] = [:]
+    private var discovery: DiscoveryManager?
+    private var assets: AppAssetManager?
+    private let opQueue = OperationQueue()
+    private var clientCert: Data?
+    private var pairingInProgress = false
+    private var refreshTimer: Timer?
+    private var requestedArt: Set<String> = []
+    private(set) var isStreaming = false
+    private var streamEndObserver: NSObjectProtocol?
 
     static let troubleshootingURL = URL(string: "https://github.com/moonlight-stream/moonlight-docs/wiki/Troubleshooting")!
     static let setupGuideURL = URL(string: "https://github.com/moonlight-stream/moonlight-docs/wiki/Setup-Guide")!
@@ -634,11 +633,11 @@ final class MoonlightModel: NSObject {
 
     // -MLPairHost <name> [-MLPairPIN 1234]: pairs with that host without UI, retrying each
     // timed-out attempt for up to an hour, and logs to Documents/pair-status.txt.
-    @ObservationIgnored private var debugPairTarget: String? = UserDefaults.standard.string(forKey: "MLPairHost")
-    @ObservationIgnored private var debugPairDeadline = Date().addingTimeInterval(3600)
-    @ObservationIgnored private var debugPairAttempt = 0
-    @ObservationIgnored private var debugPairNextTry = Date.distantPast
-    @ObservationIgnored private var debugPairAdded = false
+    private var debugPairTarget: String? = UserDefaults.standard.string(forKey: "MLPairHost")
+    private var debugPairDeadline = Date().addingTimeInterval(3600)
+    private var debugPairAttempt = 0
+    private var debugPairNextTry = Date.distantPast
+    private var debugPairAdded = false
 
     func debugPairLog(_ text: String) {
         guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }

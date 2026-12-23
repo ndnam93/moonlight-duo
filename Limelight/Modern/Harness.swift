@@ -37,7 +37,7 @@ final class HarnessViewController: UIViewController {
         root.backgroundColor = .black
         view.addSubview(root)
         embed(content)
-        if let hosting = content as? UIHostingController<RootView> {
+        if #available(iOS 26.0, *), let hosting = content as? UIHostingController<RootView> {
             hosting.safeAreaRegions = []
         }
     }
@@ -53,9 +53,11 @@ final class HarnessViewController: UIViewController {
 
     private func applyTraits(to child: UIViewController) {
         let large = min(size.width, size.height) >= 560
-        child.traitOverrides.horizontalSizeClass = large ? .regular : .compact
-        child.traitOverrides.verticalSizeClass = (large || size.height > size.width) ? .regular : .compact
-        child.traitOverrides.userInterfaceStyle = .dark
+        if #available(iOS 17.0, *) {
+            child.traitOverrides.horizontalSizeClass = large ? .regular : .compact
+            child.traitOverrides.verticalSizeClass = (large || size.height > size.width) ? .regular : .compact
+            child.traitOverrides.userInterfaceStyle = .dark
+        }
     }
 
     override func viewDidLayoutSubviews() {

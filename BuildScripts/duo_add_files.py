@@ -59,7 +59,9 @@ for cfg in IOS_CONFIGS:
     # A bundle ID of its own, so it installs next to the App Store Moonlight.
     block = re.sub(r'PRODUCT_BUNDLE_IDENTIFIER = "[^"]*";', f'PRODUCT_BUNDLE_IDENTIFIER = "{BUNDLE_ID}";', block)
     block = block.replace('IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";',
-                          'IPHONEOS_DEPLOYMENT_TARGET = 26.0;')
+                          'IPHONEOS_DEPLOYMENT_TARGET = 16.0;')
+    block = block.replace('IPHONEOS_DEPLOYMENT_TARGET = 26.0;',
+                          'IPHONEOS_DEPLOYMENT_TARGET = 16.0;')
     # Old projects never set it, so Swift `#if DEBUG` code would silently compile out.
     if cfg == IOS_CONFIGS[0] and "SWIFT_ACTIVE_COMPILATION_CONDITIONS" not in block:
         block = block.replace("\t\t\t\tSWIFT_OBJC_BRIDGING_HEADER =", "\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;\n\t\t\t\tSWIFT_OBJC_BRIDGING_HEADER =", 1)

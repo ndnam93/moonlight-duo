@@ -10,7 +10,7 @@
 import SwiftUI
 
 struct AppGridView: View {
-    @Bindable var model: MoonlightModel
+    @ObservedObject var model: MoonlightModel
     let host: HostRow
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var probedFold: ClosedRange<CGFloat>?
@@ -32,7 +32,7 @@ struct AppGridView: View {
                             .accessibilityAction { model.tapApp(app) }
                     }
                     .padding(.vertical, 16)
-                    .animation(.smooth, value: plan)
+                    .animation(.easeInOut(duration: 0.35), value: plan)
                 }
             }
             .refreshable { model.refreshSelectedHost() }
@@ -83,11 +83,8 @@ struct AppGridView: View {
     }
 
     private var emptyState: some View {
-        ContentUnavailableView {
-            Label("No Apps", systemImage: "square.grid.2x2")
-        } description: {
-            Text(host.paired ? "Apps you add in Sunshine show up here." : "Pair with this PC to see its apps.")
-        }
+        EmptyStateView(systemImage: "square.grid.2x2", title: "No Apps",
+                       message: host.paired ? "Apps you add in Sunshine show up here." : "Pair with this PC to see its apps.")
     }
 }
 
@@ -191,13 +188,13 @@ struct AppTile: View {
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .glassEffect(.regular.tint(.green.opacity(0.5)))
+                        .background(Color.green.opacity(0.5), in: Capsule())
                         .padding(8)
                 } else if app.hidden {
                     Image(systemName: "eye.slash")
                         .font(.caption.weight(.semibold))
                         .padding(7)
-                        .glassEffect(.regular, in: .circle)
+                        .background(.ultraThinMaterial, in: Circle())
                         .padding(8)
                 }
             }

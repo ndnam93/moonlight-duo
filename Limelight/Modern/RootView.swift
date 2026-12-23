@@ -11,7 +11,7 @@
 import SwiftUI
 
 struct RootView: View {
-    @Bindable var model: MoonlightModel
+    @ObservedObject var model: MoonlightModel
     @State private var columnVisibility: NavigationSplitViewVisibility = RootView.initialColumns
 
     private static var initialColumns: NavigationSplitViewVisibility {
@@ -30,16 +30,13 @@ struct RootView: View {
             if let host = model.selectedHost {
                 AppGridView(model: model, host: host)
             } else {
-                ContentUnavailableView {
-                    Label("Choose a PC", systemImage: "desktopcomputer")
-                } description: {
-                    Text("Moonlight streams games from a PC running Sunshine or Lumen. Pick one to see what you can play.")
-                } actions: {
+                EmptyStateView(systemImage: "desktopcomputer", title: "Choose a PC",
+                               message: "Moonlight streams games from a PC running Sunshine or Lumen. Pick one to see what you can play.") {
                     Link("Setup Guide", destination: MoonlightModel.setupGuideURL)
                 }
             }
         }
-        .onChange(of: model.selectedHostID) { _, id in
+        .onChange(of: model.selectedHostID) { id in
             compactColumn = id == nil ? .sidebar : .detail
         }
 
@@ -48,7 +45,7 @@ struct RootView: View {
                 BusyHUD(message: message)
             }
         }
-        .animation(.smooth(duration: 0.2), value: model.busyMessage)
+        .animation(.easeInOut(duration: 0.2), value: model.busyMessage)
         .sheet(isPresented: $model.showSettings) {
             SettingsView()
         }
@@ -75,7 +72,7 @@ struct RootView: View {
 // MARK: - PCs
 
 struct HostListView: View {
-    @Bindable var model: MoonlightModel
+    @ObservedObject var model: MoonlightModel
     @State private var newHostAddress = ""
 
     var body: some View {
