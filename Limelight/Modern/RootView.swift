@@ -20,26 +20,8 @@ struct RootView: View {
 #endif
         return .automatic
     }
-    @State private var compactColumn: NavigationSplitViewColumn = .sidebar
-
     var body: some View {
-        NavigationSplitView(columnVisibility: $columnVisibility, preferredCompactColumn: $compactColumn) {
-            HostListView(model: model)
-                .navigationSplitViewColumnWidth(min: 280, ideal: 320, max: 380)
-        } detail: {
-            if let host = model.selectedHost {
-                AppGridView(model: model, host: host)
-            } else {
-                EmptyStateView(systemImage: "desktopcomputer", title: "Choose a PC",
-                               message: "Moonlight streams games from a PC running Sunshine or Lumen. Pick one to see what you can play.") {
-                    Link("Setup Guide", destination: MoonlightModel.setupGuideURL)
-                }
-            }
-        }
-        .onChange(of: model.selectedHostID) { id in
-            compactColumn = id == nil ? .sidebar : .detail
-        }
-
+        splitView
         .overlay {
             if let message = model.busyMessage {
                 BusyHUD(message: message)
@@ -66,6 +48,54 @@ struct RootView: View {
         }
         .preferredColorScheme(.dark)
         .tint(Color(red: 0.36, green: 0.55, blue: 1.0))
+    }
+
+    @ViewBuilder
+    private var splitView: some View {
+        if #available(iOS 17.0, *) {
+            RootSplitView17(model: model, columnVisibility: $columnVisibility)
+        } else {
+            NavigationSplitView(columnVisibility: $columnVisibility) {
+                HostListView(model: model)
+                    .navigationSplitViewColumnWidth(min: 280, ideal: 320, max: 380)
+            } detail: {
+                RootDetailView(model: model)
+            }
+        }
+    }
+}
+
+@available(iOS 17.0, *)
+private struct RootSplitView17: View {
+    @ObservedObject var model: MoonlightModel
+    @Binding var columnVisibility: NavigationSplitViewVisibility
+    @State private var compactColumn: NavigationSplitViewColumn = .sidebar
+
+    var body: some View {
+        NavigationSplitView(columnVisibility: $columnVisibility, preferredCompactColumn: $compactColumn) {
+            HostListView(model: model)
+                .navigationSplitViewColumnWidth(min: 280, ideal: 320, max: 380)
+        } detail: {
+            RootDetailView(model: model)
+        }
+        .onChange(of: model.selectedHostID) { _, id in
+            compactColumn = id == nil ? .sidebar : .detail
+        }
+    }
+}
+
+private struct RootDetailView: View {
+    @ObservedObject var model: MoonlightModel
+
+    var body: some View {
+        if let host = model.selectedHost {
+            AppGridView(model: model, host: host)
+        } else {
+            EmptyStateView(systemImage: "desktopcomputer", title: "Choose a PC",
+                           message: "Moonlight streams games from a PC running Sunshine or Lumen. Pick one to see what you can play.") {
+                Link("Setup Guide", destination: MoonlightModel.setupGuideURL)
+            }
+        }
     }
 }
 
